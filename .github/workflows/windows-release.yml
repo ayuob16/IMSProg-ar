@@ -38,8 +38,7 @@ jobs:
 
       - name: Configure and build IMSProg-ar
         run: |
-          cmake -G Ninja -B build-win \
-            -DCMAKE_BUILD_TYPE=Release
+          cmake -G Ninja -B build-win -DCMAKE_BUILD_TYPE=Release
           cmake --build build-win --parallel
 
       - name: Package Windows release zip
