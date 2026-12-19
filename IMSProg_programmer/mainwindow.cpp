@@ -12,6 +12,8 @@
  * GNU General Public License for more details.
  */
 #include "mainwindow.h"
+#include <QEvent>
+#include <QApplication>
 #include <QCoreApplication>
 #include <QIcon>
 #include <QMenu>
@@ -56,7 +58,7 @@ MainWindow::MainWindow(QWidget *parent) :
  ui->setupUi(this);
 
     QMenu *helpMenu = findChild<QMenu *>("menuHelp");
-    QMenu *menuLanguage = new QMenu(tr("Language"), menuBar());
+    QMenu *menuLanguage = new QMenu(QString::fromUtf8("اللغة / Language"), menuBar());
     menuLanguage->setObjectName("menuLanguage");
     menuLanguage->setIcon(QIcon::fromTheme("preferences-desktop-locale"));
 
@@ -90,12 +92,14 @@ MainWindow::MainWindow(QWidget *parent) :
     const bool isArInit = currentLang.startsWith("ar");
     actAr->setChecked(isArInit);
     actEn->setChecked(!isArInit);
-    menuLanguage->setTitle(isArInit ? "اللغة" : "Language");
+    menuLanguage->setTitle(QString::fromUtf8("اللغة / Language"));
 
     connect(langGroup, &QActionGroup::triggered, this, [this, menuLanguage](QAction *action) {
         const QString lang = action->data().toString();
         switchLanguage(lang);
-        menuLanguage->setTitle(lang.startsWith("ar") ? "اللغة" : "Language");
+        menuLanguage->setTitle(lang.startsWith("ar") ? QString::fromUtf8("اللغة") : QString::fromUtf8("Language"));
+        menuLanguage->menuAction()->setIcon(QIcon());
+        menuLanguage->menuAction()->setIconVisibleInMenu(false);
     });
 
  max_rec = 0;
@@ -3101,23 +3105,39 @@ void MainWindow::switchLanguage(const QString &locale)
     QSettings settings("IMSProg", "IMSProg");
     settings.setValue("language", locale);
 
-    static QTranslator *progTranslator = nullptr;
-    if (progTranslator) {
-        qApp->removeTranslator(progTranslator);
-        delete progTranslator;
-        progTranslator = nullptr;
+    const bool isArabic = locale.startsWith("ar");
+
+    // إزالة أي مترجمات سابقة مثبّتة على التطبيق لتفادي بقاء العربية عند التحويل للإنجليزية
+    for (QTranslator *t : qApp->findChildren<QTranslator *>()) {
+        qApp->removeTranslator(t);
+        t->deleteLater();
     }
 
-    const bool isArabic = locale.startsWith("ar");
     if (isArabic) {
-        progTranslator = new QTranslator(qApp);
-        if (progTranslator->load("chipProgrammer_ar_SA", "/usr/share/imsprog")) {
-            qApp->installTranslator(progTranslator);
+        QTranslator *progTranslator = new QTranslator(qApp);
+        const QStringList dirs = {
+            QCoreApplication::applicationDirPath(),
+            "/usr/share/imsprog",
+            "/usr/local/share/imsprog"
+        };
+        for (const QString &dir : dirs) {
+            if (progTranslator->load("chipProgrammer_ar_SA", dir)) {
+                qApp->installTranslator(progTranslator);
+                break;
+            }
         }
     }
 
     qApp->setLayoutDirection(isArabic ? Qt::RightToLeft : Qt::LeftToRight);
+    setLayoutDirection(isArabic ? Qt::RightToLeft : Qt::LeftToRight);
+
     if (ui) {
         ui->retranslateUi(this);
+    }
+
+    QEvent ev(QEvent::LanguageChange);
+    QCoreApplication::sendEvent(this, &ev);
+    for (QWidget *w : QApplication::allWidgets()) {
+        QCoreApplication::sendEvent(w, &ev);
     }
 }
