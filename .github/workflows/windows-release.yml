@@ -1,0 +1,66 @@
+name: Build Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to attach the Windows zip to"
+        required: false
+        default: "v1.0.0-ar"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 MinGW64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-qt5-base
+            mingw-w64-x86_64-qt5-tools
+            mingw-w64-x86_64-libusb
+            mingw-w64-x86_64-pkg-config
+
+      - name: Configure and build IMSProg-ar
+        run: |
+          cmake -G Ninja -B build-win \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-win --parallel
+
+      - name: Package Windows release zip
+        run: |
+          rm -rf dist/IMSProg-ar-windows
+          mkdir -p dist/IMSProg-ar-windows
+          find build-win -maxdepth 3 -name "*.exe" -exec cp {} dist/IMSProg-ar-windows/ \;
+          find . -name "*.qm" -exec cp {} dist/IMSProg-ar-windows/ \;
+          find . -name "IMSProg.Dat" -exec cp {} dist/IMSProg-ar-windows/ \;
+          windeployqt --no-translations dist/IMSProg-ar-windows/*.exe || true
+          7z a -tzip IMSProg-ar-windows-x64.zip ./dist/IMSProg-ar-windows/*
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IMSProg-ar-windows-x64
+          path: IMSProg-ar-windows-x64.zip
+
+      - name: Attach to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" IMSProg-ar-windows-x64.zip --repo "${{ github.repository }}" --clobber
