@@ -933,3 +933,7 @@ You can also add translation to the desktop files ([io.github.bigbigmdm.imsprog.
  and to the appstream metadata files ([io.github.bigbigmdm.imsprog_editor.metainfo.xml](https://github.com/bigbigmdm/IMSProg/blob/main/IMSProg_editor/other/io.github.bigbigmdm.imsprog.editor.metainfo.xml),
 [io.github.bigbigmdm.imsprog_database_update.metainfo.xml](https://github.com/bigbigmdm/IMSProg/blob/main/IMSProg_database_update/other/io.github.bigbigmdm.imsprog.database_update.metainfo.xml),
 [io.github.bigbigmdm.imsprog.metainfo.xml](https://github.com/bigbigmdm/IMSProg/blob/main/IMSProg_programmer/other/io.github.bigbigmdm.imsprog.metainfo.xml)).
+
+## Arabic Localization (ar_SA)
+- Includes `ar_SA` translations (`.ts` and `.qm`) for `IMSProg`, `IMSProg_editor`, and `IMSProg_database_update`.
+- Adds a **Language** menu next to **Help** to switch between `ar_SA` (`RTL`) and `en_US` (`LTR`) with `QSettings` persistence.
