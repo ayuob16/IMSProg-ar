@@ -1,3 +1,5 @@
+> **Arabic Localization / التعريب:** تم تعريب البرنامج وإضافة مبدّل اللغة الفوري (العربية `ar_SA` / الإنجليزية `en_US`) بواسطة **أيوب حسين (Ayoub Hocine)**.
+
 ## IMSProg
 
 [English](README.md) | [简体中文](docs/i18n/zh_CN/README.md)

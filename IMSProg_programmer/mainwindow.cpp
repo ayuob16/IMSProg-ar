@@ -58,9 +58,11 @@ MainWindow::MainWindow(QWidget *parent) :
  ui->setupUi(this);
 
     QMenu *helpMenu = findChild<QMenu *>("menuHelp");
-    QMenu *menuLanguage = new QMenu(QString::fromUtf8("اللغة / Language"), menuBar());
+    QMenu *menuLanguage = new QMenu(QString::fromUtf8("Language"), menuBar());
     menuLanguage->setObjectName("menuLanguage");
-    menuLanguage->setIcon(QIcon::fromTheme("preferences-desktop-locale"));
+    menuLanguage->setIcon(QIcon());
+    menuLanguage->menuAction()->setIcon(QIcon());
+    menuLanguage->menuAction()->setIconVisibleInMenu(false);
 
     QAction *insertBefore = nullptr;
     if (helpMenu) {
@@ -92,12 +94,18 @@ MainWindow::MainWindow(QWidget *parent) :
     const bool isArInit = currentLang.startsWith("ar");
     actAr->setChecked(isArInit);
     actEn->setChecked(!isArInit);
-    menuLanguage->setTitle(QString::fromUtf8("اللغة / Language"));
+    const QString initTitle = isArInit ? QString::fromUtf8("اللغة") : QString::fromUtf8("Language");
+    menuLanguage->setTitle(initTitle);
+    menuLanguage->menuAction()->setText(initTitle);
+    menuLanguage->menuAction()->setIcon(QIcon());
+    menuLanguage->menuAction()->setIconVisibleInMenu(false);
 
     connect(langGroup, &QActionGroup::triggered, this, [this, menuLanguage](QAction *action) {
         const QString lang = action->data().toString();
         switchLanguage(lang);
-        menuLanguage->setTitle(lang.startsWith("ar") ? QString::fromUtf8("اللغة") : QString::fromUtf8("Language"));
+        const QString lbl = lang.startsWith("ar") ? QString::fromUtf8("اللغة") : QString::fromUtf8("Language");
+        menuLanguage->setTitle(lbl);
+        menuLanguage->menuAction()->setText(lbl);
         menuLanguage->menuAction()->setIcon(QIcon());
         menuLanguage->menuAction()->setIconVisibleInMenu(false);
     });
